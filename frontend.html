@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Advanced Animated Portfolio — Single File</title>
+
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Bootstrap CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- jQuery (CDN) -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <!-- React + ReactDOM UMD (for demo widgets) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Redux Toolkit (UMD) -->
+  <script src="https://unpkg.com/@reduxjs/toolkit@1.9.5/dist/redux-toolkit.umd.min.js"></script>
+
+  <style>
+    /* Custom animations and styles */
+    :root { --accent: #10b981; }
+    body { background: linear-gradient(120deg,#0f172a 0%, #071034 60%); color: #e6eef8; font-family: Inter, system-ui, sans-serif; }
+    .hero {
+      min-height: 60vh;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-anim {
+      transform: translateY(12px);
+      transition: transform .5s cubic-bezier(.2,.9,.2,1), box-shadow .4s;
+      will-change: transform;
+    }
+    .card-anim:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 20px 40px rgba(2,6,23,.6); }
+
+    /* Subtle floating circles background */
+    .bg-circles { position:absolute; inset:0; z-index:0; opacity:.12; }
+    .bg-circles span{
+      position:absolute; border-radius:50%; filter:blur(28px); transform:translate3d(0,0,0);
+      animation: float 12s ease-in-out infinite;
+    }
+    .bg-circles span:nth-child(1){ width:420px;height:420px;left:-50px;top:-80px;background:linear-gradient(45deg,#06b6d4,#7c3aed); }
+    .bg-circles span:nth-child(2){ width:240px;height:240px;right:-30px;bottom:-60px;background:linear-gradient(45deg,#f97316,#ef4444); animation-duration:16s; }
+    @keyframes float{ 0%{transform:translateY(0) }50%{transform:translateY(-30px) }100%{transform:translateY(0)} }
+
+    /* Animated project tiles */
+    .projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.2rem; z-index:2; }
+    .proj-thumb { height:180px; object-fit:cover; border-radius:12px; }
+    .glow { text-shadow:0 6px 30px rgba(16,185,129,.12); }
+
+    /* Animated code banner */
+    pre.code-banner { background:linear-gradient(90deg,#071124, #0b1b2b); padding:1rem; border-radius:10px; color:#cfeffd; overflow:auto; max-height:220px; }
+    .btn-float { position:fixed; right:20px; bottom:20px; z-index:40; }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="bg-circles" aria-hidden="true">
+      <span></span><span></span>
+    </div>
+
+    <div class="container z-10">
+      <div class="row align-items-center">
+        <div class="col-lg-6 text-start">
+          <h1 class="display-5 glow">Sarthak — Advanced Animation Portfolio</h1>
+          <p class="lead">Single-file frontend demo combining Tailwind play CDN, Bootstrap, React widget, jQuery animations and ES6 modules. Includes interactive project tiles, animated header, code banner, and API tester UI.</p>
+
+          <div class="d-flex gap-2 flex-wrap">
+            <button id="btnFetch" class="btn btn-outline-light btn-sm">Test Node API</button>
+            <button id="btnFetchPy" class="btn btn-outline-light btn-sm">Test Python API</button>
+            <button id="btnFetchPhp" class="btn btn-outline-light btn-sm">Test PHP API</button>
+          </div>
+
+          <div id="apiResult" class="mt-3 text-break small"></div>
+        </div>
+
+        <div class="col-lg-6 mt-4 mt-lg-0">
+          <div class="card card-anim p-3 bg-gradient-to-r from-slate-800/70 to-slate-900/70 border-0">
+            <h5 class="mb-2">Live Code</h5>
+            <pre class="code-banner" id="liveCode">
+/* ES6 animation demo — editable */
+const projects = [
+  {id:1, title:"3D Card", tag:"CSS"},
+  {id:2, title:"SVG Morph", tag:"JS"},
+  {id:3, title:"Canvas Particles", tag:"Canvas"},
+];
+document.querySelector('#liveCode').innerText += '\\nLoaded projects: '+projects.length;
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4 opacity-20">
+
+      <section>
+        <h3 class="mb-3">Projects</h3>
+        <div class="projects" id="projectGrid">
+          <!-- Tiles inserted by JS -->
+        </div>
+      </section>
+
+      <hr class="my-4 opacity-20">
+
+      <section class="mt-3">
+        <h3>React Widget (CDN)</h3>
+        <div id="react-root" class="p-3 rounded-lg" style="background:rgba(255,255,255,0.03)"></div>
+      </section>
+
+      <div class="mt-5 small text-muted">Made with <span style="color:var(--accent)">Tailwind</span>, Bootstrap, React, jQuery, and vanilla ES6.</div>
+    </div>
+  </div>
+
+  <button class="btn btn-success btn-float" id="scrollTop">Top</button>
+
+  <script type="module">
+    // ES6 module section (local to this single file)
+    const projects = [
+      {id:1, title:"Animated 3D Card", desc:"Pure CSS 3D transforms + shadow", img:"https://picsum.photos/seed/a/800/600"},
+      {id:2, title:"SVG Morphing Intro", desc:"SMIL & JS morph example", img:"https://picsum.photos/seed/b/800/600"},
+      {id:3, title:"Canvas Particle System", desc:"Interactive particles on mouse", img:"https://picsum.photos/seed/c/800/600"},
+      {id:4, title:"Glassy UI Kit", desc:"Glassmorphism + macro interactions", img:"https://picsum.photos/seed/d/800/600"},
+    ];
+
+    const grid = document.getElementById('projectGrid');
+    projects.forEach(p=>{
+      const el = document.createElement('article');
+      el.className = 'p-3 rounded-xl bg-white/3 border border-white/6';
+      el.innerHTML = `
+        <img class="proj-thumb rounded-md mb-2 w-100" src="${p.img}" alt="${p.title}">
+        <h5 class="mb-1">${p.title}</h5>
+        <p class="small mb-2 text-muted">${p.desc}</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="badge bg-white/5">${p.id}</span>
+          <button class="btn btn-sm btn-light btn-view">Preview</button>
+        </div>
+      `;
+      grid.appendChild(el);
+    });
+
+    // jQuery for small UI interactions
+    $('#scrollTop').on('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+    $(document).on('click', '.btn-view', function(){
+      const title = $(this).closest('article').find('h5').text();
+      const html = `<div class="p-3"><h5>${title}</h5><p class="small">Preview modal (JS)</p></div>`;
+      const win = window.open('', '_blank', 'width=600,height=420');
+      win.document.write(html);
+      win.document.close();
+    });
+
+    // Simple API callers (these endpoints are placeholders — replace host:port as needed)
+    const nodeUrl = 'http://localhost:4000/api/info';
+    const pyUrl = 'http://localhost:5000/api/info';
+    const phpUrl = 'http://localhost:8000/api/info';
+
+    document.getElementById('btnFetch').onclick = async ()=> {
+      try {
+        const res = await fetch(nodeUrl);
+        const j = await res.json();
+        document.getElementById('apiResult').innerText = 'Node API → '+JSON.stringify(j);
+      } catch(e){ document.getElementById('apiResult').innerText = 'Node API unreachable. Start server.'; }
+    };
+    document.getElementById('btnFetchPy').onclick = async ()=> {
+      try {
+        const res = await fetch(pyUrl);
+        const j = await res.json();
+        document.getElementById('apiResult').innerText = 'Python API → '+JSON.stringify(j);
+      } catch(e){ document.getElementById('apiResult').innerText = 'Python API unreachable. Start server.'; }
+    };
+    document.getElementById('btnFetchPhp').onclick = async ()=> {
+      try {
+        const res = await fetch(phpUrl);
+        const j = await res.json();
+        document.getElementById('apiResult').innerText = 'PHP API → '+JSON.stringify(j);
+      } catch(e){ document.getElementById('apiResult').innerText = 'PHP API unreachable. Start server.'; }
+    };
+
+    // small live code injection
+    setTimeout(()=> {
+      document.getElementById('liveCode').innerText += '\\n// Projects rendered: '+projects.length;
+    }, 800);
+
+    // React widget (UMD) — small counter using Redux Toolkit via UMD
+    (function(){
+      const { createRoot } = ReactDOM;
+      const { createSlice, configureStore } = window.RTK || window.RTKK || window["reduxToolkit"] || window["@reduxjs/toolkit"];
+      // Fallback small counter if RTK not present
+      const Counter = () => {
+        const [c, setC] = React.useState(0);
+        return React.createElement('div', {className:'p-2'}, 
+          React.createElement('h6', null, 'Counter widget'),
+          React.createElement('div', {className:'d-flex gap-2'}, 
+            React.createElement('button', {className:'btn btn-sm btn-outline-light', onClick:()=>setC(c-1)}, '-'),
+            React.createElement('div', {className:'px-2 fs-5'}, c),
+            React.createElement('button', {className:'btn btn-sm btn-outline-light', onClick:()=>setC(c+1)}, '+')
+          )
+        );
+      };
+      createRoot(document.getElementById('react-root')).render(React.createElement(Counter));
+    })();
+
+  </script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
